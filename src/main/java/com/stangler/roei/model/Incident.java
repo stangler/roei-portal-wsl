@@ -16,10 +16,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * 情報漏洩事故1件。
- * 根拠は企業の公式発表のみ。「漏洩確認」と「漏洩のおそれ」を混ぜない。
- */
 @Entity
 public class Incident {
 
@@ -58,52 +54,61 @@ public class Incident {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** 企業名 */
     @NotBlank
+    @Column(length = 100)
     private String companyName;
 
-    /** サービス名（任意） */
+    @Column(length = 100)
     private String serviceName;
 
-    /** 公表日 */
+    @Column(length = 120)
+    private String summary;
+
     @NotNull
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate announcedOn;
 
-    /** 分類 */
     @NotNull
     @Enumerated(EnumType.STRING)
     private Category category = Category.LEAK;
 
-    /** 状態 */
-    @NotNull
     @Enumerated(EnumType.STRING)
     private Status status;
 
-    /** 件数（表示用文字列。例: 約1,043万件） */
+    @Column(length = 500)
+    private String targetPeople;
+
+    @Column(length = 100)
     private String recordCount;
 
-    /** 漏れた情報の種類（カンマ区切り。例: メールアドレス,氏名） */
     @Column(length = 1000)
     private String leakedDataTypes;
 
-    /** 原因の種類（例: 不正アクセス、委託先への不正アクセス） */
+    @Column(length = 500)
+    private String notLeakedDataTypes;
+
+    @Column(length = 255)
     private String causeType;
 
-    /** 今やること（1行に1つ、最大3つ） */
     @Column(length = 2000)
     private String actions;
 
-    /** 公式発表URL */
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private SourceType sourceType = SourceType.OFFICIAL;
+
+    @Column(length = 100)
+    private String sourceName;
+
     @Column(length = 1000)
     private String sourceUrl;
 
-    /** 続報履歴（1行に「日付 内容 URL」） */
     @Column(length = 4000)
     private String updates;
 
-    /** 公開するかどうか */
     private boolean published = false;
+
+    private LocalDateTime firstPublishedAt;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -128,6 +133,9 @@ public class Incident {
     public String getServiceName() { return serviceName; }
     public void setServiceName(String serviceName) { this.serviceName = serviceName; }
 
+    public String getSummary() { return summary; }
+    public void setSummary(String summary) { this.summary = summary; }
+
     public LocalDate getAnnouncedOn() { return announcedOn; }
     public void setAnnouncedOn(LocalDate announcedOn) { this.announcedOn = announcedOn; }
 
@@ -137,17 +145,29 @@ public class Incident {
     public Status getStatus() { return status; }
     public void setStatus(Status status) { this.status = status; }
 
+    public String getTargetPeople() { return targetPeople; }
+    public void setTargetPeople(String targetPeople) { this.targetPeople = targetPeople; }
+
     public String getRecordCount() { return recordCount; }
     public void setRecordCount(String recordCount) { this.recordCount = recordCount; }
 
     public String getLeakedDataTypes() { return leakedDataTypes; }
     public void setLeakedDataTypes(String leakedDataTypes) { this.leakedDataTypes = leakedDataTypes; }
 
+    public String getNotLeakedDataTypes() { return notLeakedDataTypes; }
+    public void setNotLeakedDataTypes(String notLeakedDataTypes) { this.notLeakedDataTypes = notLeakedDataTypes; }
+
     public String getCauseType() { return causeType; }
     public void setCauseType(String causeType) { this.causeType = causeType; }
 
     public String getActions() { return actions; }
     public void setActions(String actions) { this.actions = actions; }
+
+    public SourceType getSourceType() { return sourceType; }
+    public void setSourceType(SourceType sourceType) { this.sourceType = sourceType; }
+
+    public String getSourceName() { return sourceName; }
+    public void setSourceName(String sourceName) { this.sourceName = sourceName; }
 
     public String getSourceUrl() { return sourceUrl; }
     public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }
@@ -157,6 +177,9 @@ public class Incident {
 
     public boolean isPublished() { return published; }
     public void setPublished(boolean published) { this.published = published; }
+
+    public LocalDateTime getFirstPublishedAt() { return firstPublishedAt; }
+    public void setFirstPublishedAt(LocalDateTime firstPublishedAt) { this.firstPublishedAt = firstPublishedAt; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

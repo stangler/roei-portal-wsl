@@ -91,13 +91,18 @@ public class AdminIncidentController {
         f.setId(i.getId());
         f.setCompanyName(i.getCompanyName());
         f.setServiceName(i.getServiceName());
+        f.setSummary(i.getSummary());
         f.setAnnouncedOn(i.getAnnouncedOn());
         f.setCategory(i.getCategory());
         f.setStatus(i.getStatus());
+        f.setTargetPeople(i.getTargetPeople());
         f.setRecordCount(i.getRecordCount());
         f.setLeakedDataTypes(i.getLeakedDataTypes());
+        f.setNotLeakedDataTypes(i.getNotLeakedDataTypes());
         f.setCauseType(i.getCauseType());
         f.setActions(i.getActions());
+        f.setSourceType(i.getSourceType());
+        f.setSourceName(i.getSourceName());
         f.setSourceUrl(i.getSourceUrl());
         f.setUpdates(i.getUpdates());
         f.setPublished(i.isPublished());
@@ -105,32 +110,27 @@ public class AdminIncidentController {
     }
 
     private Incident fromForm(IncidentForm f, Incident i) {
-        i.setCompanyName(f.getCompanyName().trim());
-        if (f.getServiceName() != null) {
-            i.setServiceName(f.getServiceName().trim());
-        }
+        i.setCompanyName(trim(f.getCompanyName()));
+        i.setServiceName(trim(f.getServiceName()));
+        i.setSummary(trim(f.getSummary()));
         i.setAnnouncedOn(f.getAnnouncedOn());
         i.setCategory(f.getCategory());
         i.setStatus(f.getStatus());
-        if (f.getRecordCount() != null) {
-            i.setRecordCount(f.getRecordCount().trim());
-        }
-        if (f.getLeakedDataTypes() != null) {
-            i.setLeakedDataTypes(f.getLeakedDataTypes().trim());
-        }
-        if (f.getCauseType() != null) {
-            i.setCauseType(f.getCauseType().trim());
-        }
-        if (f.getActions() != null) {
-            i.setActions(f.getActions().trim());
-        }
-        if (f.getSourceUrl() != null) {
-            i.setSourceUrl(f.getSourceUrl().trim());
-        }
-        if (f.getUpdates() != null) {
-            i.setUpdates(f.getUpdates().trim());
-        }
+        i.setTargetPeople(trim(f.getTargetPeople()));
+        i.setRecordCount(trim(f.getRecordCount()));
+        i.setLeakedDataTypes(trim(f.getLeakedDataTypes()));
+        i.setNotLeakedDataTypes(trim(f.getNotLeakedDataTypes()));
+        i.setCauseType(trim(f.getCauseType()));
+        i.setActions(trim(f.getActions()));
+        i.setSourceType(f.getSourceType());
+        i.setSourceName(trim(f.getSourceName()));
+        i.setSourceUrl(trim(f.getSourceUrl()));
+        i.setUpdates(trim(f.getUpdates()));
         i.setPublished(f.isPublished());
         return i;
+    }
+
+    private String trim(String s) {
+        return s == null ? null : s.trim();
     }
 }
