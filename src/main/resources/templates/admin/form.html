@@ -9,48 +9,69 @@
 <body>
 <header><h1>事故の登録・編集</h1></header>
 <main>
-    <form method="post" th:object="${incident}"
-          th:action="${incident.id == null} ? @{/admin/incidents} : @{/admin/incidents/{id}(id=${incident.id})}"
+    <form method="post" th:object="${incidentForm}"
+          th:action="${incidentForm.id == null} ? @{/admin/incidents} : @{/admin/incidents/{id}(id=${incidentForm.id})}"
           class="admin-form">
         <p th:if="${#fields.hasErrors('*')}" class="error">入力を確認してください。</p>
 
         <label>企業名（必須）
-            <input type="text" th:field="*{companyName}" required>
+            <input type="text" th:field="*{companyName}">
         </label>
+        <p th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}" class="error"></p>
+
         <label>サービス名
             <input type="text" th:field="*{serviceName}">
         </label>
+        <p th:if="${#fields.hasErrors('serviceName')}" th:errors="*{serviceName}" class="error"></p>
+
         <label>公表日（必須）
-            <input type="date" th:field="*{announcedOn}" required>
+            <input type="date" th:field="*{announcedOn}">
         </label>
+        <p th:if="${#fields.hasErrors('announcedOn')}" th:errors="*{announcedOn}" class="error"></p>
+
         <label>分類
             <select th:field="*{category}">
                 <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"></option>
             </select>
         </label>
+
         <label>状態（情報漏洩の場合）
             <select th:field="*{status}">
+                <option value=""></option>
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"></option>
             </select>
         </label>
+
         <label>件数（例：約1,043万件）
             <input type="text" th:field="*{recordCount}">
         </label>
+        <p th:if="${#fields.hasErrors('recordCount')}" th:errors="*{recordCount}" class="error"></p>
+
         <label>漏れた情報の種類（カンマ区切り）
             <input type="text" th:field="*{leakedDataTypes}" placeholder="メールアドレス,氏名">
         </label>
+        <p th:if="${#fields.hasErrors('leakedDataTypes')}" th:errors="*{leakedDataTypes}" class="error"></p>
+
         <label>原因の種類
             <input type="text" th:field="*{causeType}" placeholder="不正アクセス">
         </label>
+        <p th:if="${#fields.hasErrors('causeType')}" th:errors="*{causeType}" class="error"></p>
+
         <label>今やること（1行に1つ、最大3つ）
             <textarea th:field="*{actions}" rows="4"></textarea>
         </label>
+        <p th:if="${#fields.hasErrors('actions')}" th:errors="*{actions}" class="error"></p>
+
         <label>出典URL（情報漏洩は公式発表、注意喚起は報道記事）
-            <input type="url" th:field="*{sourceUrl}">
+            <input type="text" th:field="*{sourceUrl}">
         </label>
+        <p th:if="${#fields.hasErrors('sourceUrl')}" th:errors="*{sourceUrl}" class="error"></p>
+
         <label>続報（1行に「日付 内容」）
             <textarea th:field="*{updates}" rows="4"></textarea>
         </label>
+        <p th:if="${#fields.hasErrors('updates')}" th:errors="*{updates}" class="error"></p>
+
         <label>
             <input type="checkbox" th:field="*{published}"> 公開する
         </label>

@@ -2,6 +2,7 @@ package com.stangler.roei.web;
 
 import com.stangler.roei.model.Incident;
 import com.stangler.roei.repository.IncidentRepository;
+import com.stangler.roei.web.form.IncidentForm;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -34,7 +35,7 @@ public class AdminIncidentController {
 
     @GetMapping("/new")
     public String newForm(Model model) {
-        model.addAttribute("incident", new Incident());
+        model.addAttribute("incidentForm", new IncidentForm());
         model.addAttribute("statuses", Incident.Status.values());
         model.addAttribute("categories", Incident.Category.values());
         return "admin/form";
@@ -42,48 +43,35 @@ public class AdminIncidentController {
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        model.addAttribute("incident", find(id));
+        Incident incident = find(id);
+        model.addAttribute("incidentForm", toForm(incident));
         model.addAttribute("statuses", Incident.Status.values());
         model.addAttribute("categories", Incident.Category.values());
         return "admin/form";
     }
 
     @PostMapping
-    public String create(@Valid @ModelAttribute Incident incident,
+    public String create(@Valid @ModelAttribute("incidentForm") IncidentForm form,
                          BindingResult result, Model model) {
         if (result.hasErrors()) {
             model.addAttribute("statuses", Incident.Status.values());
-        model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("categories", Incident.Category.values());
             return "admin/form";
         }
-        repository.save(incident);
+        repository.save(fromForm(form, new Incident()));
         return "redirect:/admin/incidents";
     }
 
     @PostMapping("/{id}")
     public String update(@PathVariable Long id,
-                         @Valid @ModelAttribute Incident form,
+                         @Valid @ModelAttribute("incidentForm") IncidentForm form,
                          BindingResult result, Model model) {
         if (result.hasErrors()) {
-            form.setId(id);
             model.addAttribute("statuses", Incident.Status.values());
-        model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("categories", Incident.Category.values());
             return "admin/form";
         }
-        Incident incident = find(id);
-        incident.setCompanyName(form.getCompanyName());
-        incident.setServiceName(form.getServiceName());
-        incident.setAnnouncedOn(form.getAnnouncedOn());
-        incident.setCategory(form.getCategory());
-        incident.setStatus(form.getStatus());
-        incident.setRecordCount(form.getRecordCount());
-        incident.setLeakedDataTypes(form.getLeakedDataTypes());
-        incident.setCauseType(form.getCauseType());
-        incident.setActions(form.getActions());
-        incident.setSourceUrl(form.getSourceUrl());
-        incident.setUpdates(form.getUpdates());
-        incident.setPublished(form.isPublished());
-        repository.save(incident);
+        repository.save(fromForm(form, find(id)));
         return "redirect:/admin/incidents";
     }
 
@@ -96,5 +84,53 @@ public class AdminIncidentController {
     private Incident find(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private IncidentForm toForm(Incident i) {
+        IncidentForm f = new IncidentForm();
+        f.setId(i.getId());
+        f.setCompanyName(i.getCompanyName());
+        f.setServiceName(i.getServiceName());
+        f.setAnnouncedOn(i.getAnnouncedOn());
+        f.setCategory(i.getCategory());
+        f.setStatus(i.getStatus());
+        f.setRecordCount(i.getRecordCount());
+        f.setLeakedDataTypes(i.getLeakedDataTypes());
+        f.setCauseType(i.getCauseType());
+        f.setActions(i.getActions());
+        f.setSourceUrl(i.getSourceUrl());
+        f.setUpdates(i.getUpdates());
+        f.setPublished(i.isPublished());
+        return f;
+    }
+
+    private Incident fromForm(IncidentForm f, Incident i) {
+        i.setCompanyName(f.getCompanyName().trim());
+        if (f.getServiceName() != null) {
+            i.setServiceName(f.getServiceName().trim());
+        }
+        i.setAnnouncedOn(f.getAnnouncedOn());
+        i.setCategory(f.getCategory());
+        i.setStatus(f.getStatus());
+        if (f.getRecordCount() != null) {
+            i.setRecordCount(f.getRecordCount().trim());
+        }
+        if (f.getLeakedDataTypes() != null) {
+            i.setLeakedDataTypes(f.getLeakedDataTypes().trim());
+        }
+        if (f.getCauseType() != null) {
+            i.setCauseType(f.getCauseType().trim());
+        }
+        if (f.getActions() != null) {
+            i.setActions(f.getActions().trim());
+        }
+        if (f.getSourceUrl() != null) {
+            i.setSourceUrl(f.getSourceUrl().trim());
+        }
+        if (f.getUpdates() != null) {
+            i.setUpdates(f.getUpdates().trim());
+        }
+        i.setPublished(f.isPublished());
+        return i;
     }
 }
