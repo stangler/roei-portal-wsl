@@ -1,0 +1,6 @@
+/home/wsl/projects/roei-portal-wsl/src/main/java/com/stangler/roei/RoeiPortalApplication.java
+/home/wsl/projects/roei-portal-wsl/src/main/java/com/stangler/roei/config/SecurityConfig.java
+/home/wsl/projects/roei-portal-wsl/src/main/java/com/stangler/roei/model/Incident.java
+/home/wsl/projects/roei-portal-wsl/src/main/java/com/stangler/roei/repository/IncidentRepository.java
+/home/wsl/projects/roei-portal-wsl/src/main/java/com/stangler/roei/web/AdminIncidentController.java
+/home/wsl/projects/roei-portal-wsl/src/main/java/com/stangler/roei/web/IncidentController.java

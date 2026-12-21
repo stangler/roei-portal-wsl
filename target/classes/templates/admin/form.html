@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>事故の登録・編集｜管理画面</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header><h1>事故の登録・編集</h1></header>
+<main>
+    <form method="post" th:object="${incident}"
+          th:action="${incident.id == null} ? @{/admin/incidents} : @{/admin/incidents/{id}(id=${incident.id})}"
+          class="admin-form">
+        <p th:if="${#fields.hasErrors('*')}" class="error">入力を確認してください。</p>
+
+        <label>企業名（必須）
+            <input type="text" th:field="*{companyName}" required>
+        </label>
+        <label>サービス名
+            <input type="text" th:field="*{serviceName}">
+        </label>
+        <label>公表日（必須）
+            <input type="date" th:field="*{announcedOn}" required>
+        </label>
+        <label>状態
+            <select th:field="*{status}">
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"></option>
+            </select>
+        </label>
+        <label>件数（例：約1,043万件）
+            <input type="text" th:field="*{recordCount}">
+        </label>
+        <label>漏れた情報の種類（カンマ区切り）
+            <input type="text" th:field="*{leakedDataTypes}" placeholder="メールアドレス,氏名">
+        </label>
+        <label>原因の種類
+            <input type="text" th:field="*{causeType}" placeholder="不正アクセス">
+        </label>
+        <label>今やること（1行に1つ、最大3つ）
+            <textarea th:field="*{actions}" rows="4"></textarea>
+        </label>
+        <label>公式発表URL
+            <input type="url" th:field="*{sourceUrl}">
+        </label>
+        <label>続報（1行に「日付 内容」）
+            <textarea th:field="*{updates}" rows="4"></textarea>
+        </label>
+        <label>
+            <input type="checkbox" th:field="*{published}"> 公開する
+        </label>
+        <p>
+            <button type="submit">保存</button>
+            <a th:href="@{/admin/incidents}">戻る</a>
+        </p>
+    </form>
+</main>
+</body>
+</html>
