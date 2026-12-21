@@ -1,7 +1,0 @@
-com/stangler/roei/model/Incident.class
-com/stangler/roei/web/IncidentController.class
-com/stangler/roei/web/AdminIncidentController.class
-com/stangler/roei/RoeiPortalApplication.class
-com/stangler/roei/model/Incident$Status.class
-com/stangler/roei/repository/IncidentRepository.class
-com/stangler/roei/config/SecurityConfig.class
