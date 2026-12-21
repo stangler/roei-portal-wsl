@@ -34,8 +34,9 @@
     </section>
 
     <section th:if="${incident.sourceUrl}">
-        <h3>公式発表</h3>
-        <p><a th:href="${incident.sourceUrl}" target="_blank" rel="noopener">企業の公式発表を見る</a></p>
+        <h3 th:text="${incident.category.name() == 'ALERT'} ? '出典' : '公式発表'"></h3>
+        <p><a th:href="${incident.sourceUrl}" target="_blank" rel="noopener"
+              th:text="${incident.category.name() == 'ALERT'} ? '出典の記事を見る' : '企業の公式発表を見る'"></a></p>
     </section>
 
     <section th:if="${!#lists.isEmpty(updateLines)}">
