@@ -14,12 +14,13 @@
 <main>
     <p class="meta">
         <span th:text="${#temporals.format(incident.announcedOn, 'yyyy年M月d日')} + '公表'"></span>
-        <span class="status" th:text="${incident.status.label}"></span>
+        <span class="status" th:text="${incident.category.label}"></span>
+        <span class="status" th:if="${incident.category.name() == 'LEAK'}" th:text="${incident.status.label}"></span>
     </p>
     <h2 th:text="${incident.companyName} + (${incident.serviceName} ? '（' + ${incident.serviceName} + '）' : '')"></h2>
 
     <section>
-        <h3>何が漏れたか</h3>
+        <h3 th:text="${incident.category.name() == 'ALERT'} ? '何が起きているか' : '何が漏れたか'"></h3>
         <p th:if="${incident.recordCount}">件数：<span th:text="${incident.recordCount}"></span></p>
         <p th:if="${incident.leakedDataTypes}">情報の種類：<span th:text="${incident.leakedDataTypes}"></span></p>
         <p th:if="${incident.causeType}">原因：<span th:text="${incident.causeType}"></span></p>

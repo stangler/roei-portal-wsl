@@ -9,5 +9,7 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
 
     List<Incident> findByPublishedTrueOrderByAnnouncedOnDesc();
 
+    List<Incident> findByPublishedTrueAndCategoryOrderByAnnouncedOnDesc(Incident.Category category);
+
     List<Incident> findByPublishedTrueAndCompanyNameContainingIgnoreCaseOrderByAnnouncedOnDesc(String keyword);
 }

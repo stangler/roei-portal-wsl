@@ -36,6 +36,7 @@ public class AdminIncidentController {
     public String newForm(Model model) {
         model.addAttribute("incident", new Incident());
         model.addAttribute("statuses", Incident.Status.values());
+        model.addAttribute("categories", Incident.Category.values());
         return "admin/form";
     }
 
@@ -43,6 +44,7 @@ public class AdminIncidentController {
     public String editForm(@PathVariable Long id, Model model) {
         model.addAttribute("incident", find(id));
         model.addAttribute("statuses", Incident.Status.values());
+        model.addAttribute("categories", Incident.Category.values());
         return "admin/form";
     }
 
@@ -51,6 +53,7 @@ public class AdminIncidentController {
                          BindingResult result, Model model) {
         if (result.hasErrors()) {
             model.addAttribute("statuses", Incident.Status.values());
+        model.addAttribute("categories", Incident.Category.values());
             return "admin/form";
         }
         repository.save(incident);
@@ -64,12 +67,14 @@ public class AdminIncidentController {
         if (result.hasErrors()) {
             form.setId(id);
             model.addAttribute("statuses", Incident.Status.values());
+        model.addAttribute("categories", Incident.Category.values());
             return "admin/form";
         }
         Incident incident = find(id);
         incident.setCompanyName(form.getCompanyName());
         incident.setServiceName(form.getServiceName());
         incident.setAnnouncedOn(form.getAnnouncedOn());
+        incident.setCategory(form.getCategory());
         incident.setStatus(form.getStatus());
         incident.setRecordCount(form.getRecordCount());
         incident.setLeakedDataTypes(form.getLeakedDataTypes());

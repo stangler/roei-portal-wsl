@@ -12,6 +12,12 @@
     <p>情報漏洩で「自分はどうすればいいか」が分かるサイト</p>
 </header>
 
+<nav class="tabs">
+    <a th:href="@{/}" th:classappend="${category == null} ? 'active'">すべて</a>
+    <a th:href="@{/(category='LEAK')}" th:classappend="${category != null and category.name() == 'LEAK'} ? 'active'">情報漏洩</a>
+    <a th:href="@{/(category='ALERT')}" th:classappend="${category != null and category.name() == 'ALERT'} ? 'active'">注意喚起</a>
+</nav>
+
 <form method="get" th:action="@{/}" class="search">
     <input type="search" name="q" th:value="${q}" placeholder="企業名で検索（例：ヨドバシ）">
     <button type="submit">検索</button>
@@ -22,7 +28,8 @@
     <article th:each="incident : ${incidents}" class="card">
         <p class="meta">
             <span th:text="${#temporals.format(incident.announcedOn, 'yyyy年M月d日')}">2026年12月1日</span>
-            <span class="status" th:text="${incident.status.label}">漏洩のおそれ</span>
+            <span class="status" th:text="${incident.category.label}">情報漏洩</span>
+            <span class="status" th:if="${incident.category.name() == 'LEAK'}" th:text="${incident.status.label}">漏洩のおそれ</span>
         </p>
         <h2>
             <a th:href="@{/incidents/{id}(id=${incident.id})}"

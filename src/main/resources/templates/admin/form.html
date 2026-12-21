@@ -23,7 +23,12 @@
         <label>公表日（必須）
             <input type="date" th:field="*{announcedOn}" required>
         </label>
-        <label>状態
+        <label>分類
+            <select th:field="*{category}">
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"></option>
+            </select>
+        </label>
+        <label>状態（情報漏洩の場合）
             <select th:field="*{status}">
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"></option>
             </select>

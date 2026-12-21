@@ -22,12 +22,19 @@ public class IncidentController {
     }
 
     @GetMapping("/")
-    public String index(@RequestParam(required = false) String q, Model model) {
-        List<Incident> incidents = (q == null || q.isBlank())
-                ? repository.findByPublishedTrueOrderByAnnouncedOnDesc()
-                : repository.findByPublishedTrueAndCompanyNameContainingIgnoreCaseOrderByAnnouncedOnDesc(q.trim());
+    public String index(@RequestParam(required = false) String q,
+                        @RequestParam(required = false) Incident.Category category, Model model) {
+        List<Incident> incidents;
+        if (q != null && !q.isBlank()) {
+            incidents = repository.findByPublishedTrueAndCompanyNameContainingIgnoreCaseOrderByAnnouncedOnDesc(q.trim());
+        } else if (category != null) {
+            incidents = repository.findByPublishedTrueAndCategoryOrderByAnnouncedOnDesc(category);
+        } else {
+            incidents = repository.findByPublishedTrueOrderByAnnouncedOnDesc();
+        }
         model.addAttribute("incidents", incidents);
         model.addAttribute("q", q == null ? "" : q);
+        model.addAttribute("category", category);
         return "incidents/index";
     }
 

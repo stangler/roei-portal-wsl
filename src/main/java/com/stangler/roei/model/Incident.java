@@ -23,6 +23,21 @@ import java.time.LocalDateTime;
 @Entity
 public class Incident {
 
+    public enum Category {
+        LEAK("情報漏洩"),
+        ALERT("注意喚起");
+
+        private final String label;
+
+        Category(String label) {
+            this.label = label;
+        }
+
+        public String getLabel() {
+            return label;
+        }
+    }
+
     public enum Status {
         CONFIRMED("漏洩確認"),
         POSSIBLE("漏洩のおそれ"),
@@ -54,6 +69,11 @@ public class Incident {
     @NotNull
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate announcedOn;
+
+    /** 分類 */
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private Category category = Category.LEAK;
 
     /** 状態 */
     @NotNull
@@ -110,6 +130,9 @@ public class Incident {
 
     public LocalDate getAnnouncedOn() { return announcedOn; }
     public void setAnnouncedOn(LocalDate announcedOn) { this.announcedOn = announcedOn; }
+
+    public Category getCategory() { return category; }
+    public void setCategory(Category category) { this.category = category; }
 
     public Status getStatus() { return status; }
     public void setStatus(Status status) { this.status = status; }
