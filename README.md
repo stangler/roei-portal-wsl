@@ -1,4 +1,4 @@
-# 情報漏洩ポータル（仮）
+# 漏れたら、まずこれ
 
 企業の情報漏洩を、専門用語なしで一般の人に伝えるサイト。
 一覧ではなく「自分はどうすればいいか」まで書く。
@@ -10,11 +10,14 @@
 - ローカルは H2、本番は PostgreSQL（Oracle Cloud Always Free VM 想定）
 
 ## 起動（ローカル）
-Java 21 と Maven が必要。
+Java 21 が必要。Maven は同梱のラッパーが自動で用意するので、別途インストール不要。
 
-```powershell
-mvn spring-boot:run
+```bash
+./mvnw spring-boot:run        # Linux / WSL / Mac
+.\mvnw.cmd spring-boot:run    # Windows PowerShell
 ```
+
+（Maven をインストール済みなら `mvn spring-boot:run` でもよい）
 
 ブラウザで http://localhost:8080 を開く。
 

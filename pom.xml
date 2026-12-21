@@ -13,7 +13,7 @@
 
     <groupId>com.stangler</groupId>
     <artifactId>roei-portal</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <name>roei-portal</name>
     <description>情報漏洩ポータル：一般の人が「自分はどうすればいいか」を分かるサイト</description>
 
