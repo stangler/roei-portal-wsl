@@ -103,7 +103,7 @@ public class Incident {
     private String updates;
 
     /** 公開するかどうか */
-    private boolean published = true;
+    private boolean published = false;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

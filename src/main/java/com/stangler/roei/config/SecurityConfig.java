@@ -29,8 +29,8 @@ public class SecurityConfig {
 
     @Bean
     UserDetailsService userDetailsService(
-            @Value("${roei.admin.username:admin}") String username,
-            @Value("${roei.admin.password:change-me}") String password,
+            @Value("${roei.admin.username}") String username,
+            @Value("${roei.admin.password}") String password,
             PasswordEncoder encoder) {
         return new InMemoryUserDetailsManager(
             User.withUsername(username)
