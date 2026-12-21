@@ -1,8 +1,13 @@
 package com.stangler.roei.web;
 
 import com.stangler.roei.model.Incident;
+import com.stangler.roei.model.IncidentCorrection;
+import com.stangler.roei.model.IncidentUpdate;
 import com.stangler.roei.repository.IncidentRepository;
+import com.stangler.roei.service.IncidentService;
+import com.stangler.roei.web.form.CorrectionForm;
 import com.stangler.roei.web.form.IncidentForm;
+import com.stangler.roei.web.form.UpdateForm;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -21,9 +26,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminIncidentController {
 
     private final IncidentRepository repository;
+    private final IncidentService service;
 
-    public AdminIncidentController(IncidentRepository repository) {
+    public AdminIncidentController(IncidentRepository repository, IncidentService service) {
         this.repository = repository;
+        this.service = service;
     }
 
     @GetMapping
@@ -47,7 +54,19 @@ public class AdminIncidentController {
         model.addAttribute("incidentForm", toForm(incident));
         model.addAttribute("statuses", Incident.Status.values());
         model.addAttribute("categories", Incident.Category.values());
+        model.addAttribute("updates", service.findUpdates(id));
+        model.addAttribute("corrections", service.findCorrections(id));
         return "admin/form";
+    }
+
+    @GetMapping("/{id}/preview")
+    public String preview(@PathVariable Long id, Model model) {
+        Incident incident = find(id);
+        model.addAttribute("incident", incident);
+        model.addAttribute("actionLines", splitLines(incident.getActions()));
+        model.addAttribute("updateLines", service.findUpdates(id));
+        model.addAttribute("correctionLines", service.findCorrections(id));
+        return "incidents/show";
     }
 
     @PostMapping
@@ -69,15 +88,87 @@ public class AdminIncidentController {
         if (result.hasErrors()) {
             model.addAttribute("statuses", Incident.Status.values());
             model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("updates", service.findUpdates(id));
+            model.addAttribute("corrections", service.findCorrections(id));
             return "admin/form";
         }
         repository.save(fromForm(form, find(id)));
         return "redirect:/admin/incidents";
     }
 
+    @PostMapping("/{id}/publish")
+    public String publish(@PathVariable Long id) {
+        service.publish(id);
+        return "redirect:/admin/incidents";
+    }
+
+    @PostMapping("/{id}/unpublish")
+    public String unpublish(@PathVariable Long id) {
+        service.unpublish(id);
+        return "redirect:/admin/incidents";
+    }
+
+    @PostMapping("/{id}/updates")
+    public String addUpdate(@PathVariable Long id,
+                            @Valid @ModelAttribute("updateForm") UpdateForm form,
+                            BindingResult result, Model model) {
+        if (result.hasErrors()) {
+            model.addAttribute("incidentForm", toForm(find(id)));
+            model.addAttribute("statuses", Incident.Status.values());
+            model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("updates", service.findUpdates(id));
+            model.addAttribute("corrections", service.findCorrections(id));
+            return "admin/form";
+        }
+        IncidentUpdate update = new IncidentUpdate();
+        update.setHappenedOn(form.getHappenedOn());
+        update.setContent(form.getContent().trim());
+        update.setSourceType(form.getSourceType());
+        if (form.getSourceUrl() != null) {
+            update.setSourceUrl(form.getSourceUrl().trim());
+        }
+        service.addUpdate(id, update);
+        if (form.getNewStatus() != null) {
+            Incident incident = find(id);
+            incident.setStatus(form.getNewStatus());
+            repository.save(incident);
+        }
+        return "redirect:/admin/incidents/" + id + "/edit";
+    }
+
+    @PostMapping("/{id}/corrections")
+    public String addCorrection(@PathVariable Long id,
+                                @Valid @ModelAttribute("correctionForm") CorrectionForm form,
+                                BindingResult result, Model model) {
+        if (result.hasErrors()) {
+            model.addAttribute("incidentForm", toForm(find(id)));
+            model.addAttribute("statuses", Incident.Status.values());
+            model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("updates", service.findUpdates(id));
+            model.addAttribute("corrections", service.findCorrections(id));
+            return "admin/form";
+        }
+        IncidentCorrection correction = new IncidentCorrection();
+        correction.setCorrectedOn(form.getCorrectedOn());
+        correction.setFieldName(form.getFieldName().trim());
+        correction.setContent(form.getContent().trim());
+        service.addCorrection(id, correction);
+        return "redirect:/admin/incidents/" + id + "/edit";
+    }
+
+    @GetMapping("/{id}/delete")
+    public String deleteConfirm(@PathVariable Long id, Model model) {
+        Incident incident = find(id);
+        if (!service.canDelete(id)) {
+            return "redirect:/admin/incidents/" + id + "/edit";
+        }
+        model.addAttribute("incident", incident);
+        return "admin/delete";
+    }
+
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id) {
-        repository.delete(find(id));
+        service.delete(id);
         return "redirect:/admin/incidents";
     }
 
@@ -132,5 +223,12 @@ public class AdminIncidentController {
 
     private String trim(String s) {
         return s == null ? null : s.trim();
+    }
+
+    private java.util.List<String> splitLines(String text) {
+        if (text == null || text.isBlank()) {
+            return java.util.List.of();
+        }
+        return text.lines().map(String::trim).filter(s -> !s.isEmpty()).toList();
     }
 }
