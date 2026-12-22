@@ -93,6 +93,21 @@
         </label>
         <p th:if="${#fields.hasErrors('sourceUrl')}" th:errors="*{sourceUrl}" class="error"></p>
 
+        <fieldset th:if="${incidentForm.id != null}">
+            <legend>公開歴あり記事の訂正記録（保存と同時に記録）</legend>
+            <p th:if="${correctionError}" th:text="${correctionError}" class="error"></p>
+            <label>訂正項目
+                <input type="text" name="correctionFieldName" th:value="${correctionFieldName}" placeholder="例：件数">
+            </label>
+            <label>訂正内容
+                <input type="text" name="correctionContent" th:value="${correctionContent}" placeholder="例：1,043万件→1,042万件">
+            </label>
+            <label>
+                <input type="checkbox" name="typoOnly" value="true" th:checked="${typoOnly}">
+                誤字の修正だけ
+            </label>
+        </fieldset>
+
         <p>
             <button type="submit">保存</button>
             <a th:href="@{/admin/incidents}">戻る</a>
