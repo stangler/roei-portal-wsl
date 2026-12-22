@@ -19,30 +19,38 @@
 </nav>
 
 <form method="get" th:action="@{/}" class="search">
-    <input type="search" name="q" th:value="${q}" placeholder="企業名で検索（例：ヨドバシ）">
+    <input type="search" name="q" th:value="${q}"
+           placeholder="企業名・サービス名で検索（例：ヨドバシ、majica）">
+    <input th:if="${category != null}" type="hidden" name="category" th:value="${category}">
     <button type="submit">検索</button>
 </form>
 
 <main>
-    <p th:if="${#lists.isEmpty(incidents)}">該当する情報漏洩は見つかりませんでした。</p>
+    <p th:if="${#lists.isEmpty(incidents)}" th:text="${emptyMessage}"></p>
     <article th:each="incident : ${incidents}" class="card">
         <p class="meta">
             <span th:text="${#temporals.format(incident.announcedOn, 'yyyy年M月d日')}">2026年12月1日</span>
             <span class="status" th:text="${incident.category.label}">情報漏洩</span>
-            <span class="status" th:if="${incident.category.name() == 'LEAK'}" th:text="${incident.status.label}">漏洩のおそれ</span>
+            <span class="status"
+                  th:if="${incident.category.name() == 'LEAK' and incident.status != null}"
+                  th:text="${incident.status.label}">漏洩のおそれ</span>
         </p>
         <h2>
             <a th:href="@{/incidents/{id}(id=${incident.id})}"
                th:text="${incident.companyName}">企業名</a>
             <span th:if="${incident.serviceName}" th:text="'（' + ${incident.serviceName} + '）'"></span>
         </h2>
-        <p th:if="${incident.recordCount}">件数：<span th:text="${incident.recordCount}"></span></p>
-        <p th:if="${incident.leakedDataTypes}">漏れた情報：<span th:text="${incident.leakedDataTypes}"></span></p>
+        <p th:if="${incident.summary}" th:text="${incident.summary}"></p>
     </article>
 </main>
 
 <footer>
     <p>情報漏洩は各企業の公式発表に基づきます。注意喚起は報道を出典として明記します。「漏洩確認」と「漏洩のおそれ」は区別して書きます。</p>
+    <nav aria-label="サイト情報">
+        <a th:href="@{/policy}">運営方針</a>
+        <a th:href="@{/contact}">訂正窓口</a>
+        <a th:href="@{/privacy}">プライバシー方針</a>
+    </nav>
 </footer>
 </body>
 </html>
