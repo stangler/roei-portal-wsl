@@ -43,12 +43,16 @@ public class IncidentController {
 
     @GetMapping("/incidents/{id}")
     public String show(@PathVariable Long id, Model model) {
-        Incident incident = service.findPublished(id);
-        model.addAttribute("incident", incident);
-        model.addAttribute("actionLines", splitLines(incident.getActions()));
-        model.addAttribute("updateLines", service.findUpdates(id));
-        model.addAttribute("correctionLines", service.findCorrections(id));
-        return "incidents/show";
+        try {
+            Incident incident = service.findPublished(id);
+            model.addAttribute("incident", incident);
+            model.addAttribute("actionLines", splitLines(incident.getActions()));
+            model.addAttribute("updateLines", service.findUpdates(id));
+            model.addAttribute("correctionLines", service.findCorrections(id));
+            return "incidents/show";
+        } catch (jakarta.persistence.EntityNotFoundException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
     private List<String> splitLines(String text) {
