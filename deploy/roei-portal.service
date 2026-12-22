@@ -1,0 +1,15 @@
+[Unit]
+Description=roei-portal Spring Boot App
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/roei-portal
+EnvironmentFile=/etc/roei-portal/roei-portal.env
+ExecStart=/usr/bin/java -jar -Dspring.profiles.active=prod /opt/roei-portal/roei-portal-0.1.1.jar
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
