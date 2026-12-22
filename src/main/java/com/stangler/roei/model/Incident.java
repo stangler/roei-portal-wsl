@@ -104,7 +104,6 @@ public class Incident {
     private String sourceUrl;
 
     @Column(length = 4000)
-    private String updates;
 
     private boolean published = false;
 
@@ -172,8 +171,6 @@ public class Incident {
     public String getSourceUrl() { return sourceUrl; }
     public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }
 
-    public String getUpdates() { return updates; }
-    public void setUpdates(String updates) { this.updates = updates; }
 
     public boolean isPublished() { return published; }
     public void setPublished(boolean published) { this.published = published; }

@@ -1,0 +1,2 @@
+ALTER TABLE incident ALTER COLUMN status DROP NOT NULL;
+ALTER TABLE incident DROP COLUMN updates;
