@@ -1,8 +1,6 @@
 package com.stangler.roei.web;
 
 import com.stangler.roei.model.Incident;
-import com.stangler.roei.model.IncidentCorrection;
-import com.stangler.roei.model.IncidentUpdate;
 import com.stangler.roei.model.SourceType;
 import com.stangler.roei.repository.IncidentRepository;
 import com.stangler.roei.service.IncidentService;
@@ -107,15 +105,32 @@ public class AdminIncidentController {
         boolean wasPublished = incident.getFirstPublishedAt() != null;
 
         if (result.hasErrors()) {
+            model.addAttribute("correctionFieldName", correctionFieldName);
+            model.addAttribute("correctionContent", correctionContent);
+            model.addAttribute("typoOnly", Boolean.TRUE.equals(typoOnly));
             addEditAttributes(model, id);
             return "admin/form";
         }
 
         if (wasPublished) {
-            boolean hasCorrection = correctionContent != null && !correctionContent.isBlank();
+            boolean hasField = correctionFieldName != null && !correctionFieldName.isBlank();
+            boolean hasContent = correctionContent != null && !correctionContent.isBlank();
             boolean isTypoOnly = Boolean.TRUE.equals(typoOnly);
-            if (!hasCorrection && !isTypoOnly) {
-                model.addAttribute("correctionError", "公開済みの記事を編集する場合、訂正内容を入力するか「誤字の修正だけ」を選んでください");
+
+            if (isTypoOnly) {
+                if (hasField || hasContent) {
+                    model.addAttribute("correctionError", "「誤字の修正だけ」を選ぶ場合は、訂正項目と訂正内容は空にしてください");
+                    model.addAttribute("correctionFieldName", correctionFieldName);
+                    model.addAttribute("correctionContent", correctionContent);
+                    model.addAttribute("typoOnly", true);
+                    addEditAttributes(model, id);
+                    return "admin/form";
+                }
+            } else if (!(hasField && hasContent)) {
+                model.addAttribute("correctionError", "公開済みの記事を編集する場合、訂正項目と訂正内容の両方を入力するか、「誤字の修正だけ」を選んでください");
+                model.addAttribute("correctionFieldName", correctionFieldName);
+                model.addAttribute("correctionContent", correctionContent);
+                model.addAttribute("typoOnly", false);
                 addEditAttributes(model, id);
                 return "admin/form";
             }

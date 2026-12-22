@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -89,7 +88,7 @@ public class IncidentService {
             }
         }
         if (incident.getSummary() == null || incident.getSummary().isBlank()) {
-            errors.add("ひとことではを入力してください");
+            errors.add("ひとことでを入力してください");
         }
         if (incident.getTargetPeople() == null || incident.getTargetPeople().isBlank()) {
             errors.add("対象になる人を入力してください");
@@ -147,7 +146,7 @@ public class IncidentService {
     }
 
     @Transactional
-    public void addCorrection(Long incidentId, java.time.LocalDate correctedOn, String fieldName, String content) {
+    public void addCorrection(Long incidentId, LocalDate correctedOn, String fieldName, String content) {
         Incident incident = incidentRepository.findById(incidentId)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Not found: " + incidentId));
         IncidentCorrection correction = new IncidentCorrection();
@@ -179,11 +178,15 @@ public class IncidentService {
         incident.setSourceName(updatedIncident.getSourceName());
         incident.setSourceUrl(updatedIncident.getSourceUrl());
 
-        if (correctionContent != null && !correctionContent.isBlank()
-                && correctionFieldName != null && !correctionFieldName.isBlank()) {
+        boolean hasContent = correctionContent != null && !correctionContent.isBlank();
+        boolean hasField = correctionFieldName != null && !correctionFieldName.isBlank();
+        if (hasContent != hasField) {
+            throw new IllegalArgumentException("訂正項目と訂正内容は両方入力してください");
+        }
+        if (hasContent && hasField) {
             IncidentCorrection correction = new IncidentCorrection();
             correction.setIncident(incident);
-            correction.setCorrectedOn(java.time.LocalDate.now());
+            correction.setCorrectedOn(LocalDate.now());
             correction.setFieldName(correctionFieldName.trim());
             correction.setContent(correctionContent.trim());
             correctionRepository.save(correction);

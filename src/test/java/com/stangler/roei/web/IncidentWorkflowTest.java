@@ -66,6 +66,24 @@ class IncidentWorkflowTest {
     }
 
     @Test
+    void updateWithOnlyCorrectionContentThrowsAndDoesNotSave() {
+        Incident incident = createIncident("Alert Corp", Incident.Category.ALERT, null);
+        incident.setPublished(true);
+        incident.setFirstPublishedAt(LocalDateTime.now());
+        incident = incidentRepository.save(incident);
+        Long id = incident.getId();
+
+        Incident updated = createIncident("Alert Corp", Incident.Category.ALERT, null);
+        updated.setSummary("更新後の概要");
+
+        assertThrows(IllegalArgumentException.class,
+            () -> incidentService.updateWithCorrection(id, updated, "概要を追記", ""));
+
+        List<IncidentCorrection> corrections = correctionRepository.findByIncidentIdOrderByCorrectedOnAsc(id);
+        assertTrue(corrections.isEmpty());
+    }
+
+    @Test
     void prodPropertiesContainRequiredKeys() throws Exception {
         ClassPathResource resource = new ClassPathResource("application-prod.properties");
         String content = resource.getContentAsString(StandardCharsets.UTF_8);
