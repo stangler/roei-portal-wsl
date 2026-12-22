@@ -24,17 +24,17 @@ public class SitemapController {
     public String sitemap() {
         List<Incident> incidents = repository.findByPublishedTrueOrderByAnnouncedOnDesc();
         StringBuilder sb = new StringBuilder();
-        sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n");
-        sb.append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\\n");
-        sb.append("  <url><loc>/</loc></url>\\n");
-        sb.append("  <url><loc>/policy</loc></url>\\n");
-        sb.append("  <url><loc>/contact</loc></url>\\n");
-        sb.append("  <url><loc>/privacy</loc></url>\\n");
+        sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+        sb.append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
+        sb.append("  <url><loc>/</loc></url>\n");
+        sb.append("  <url><loc>/policy</loc></url>\n");
+        sb.append("  <url><loc>/contact</loc></url>\n");
+        sb.append("  <url><loc>/privacy</loc></url>\n");
         DateTimeFormatter fmt = DateTimeFormatter.ISO_LOCAL_DATE;
         for (Incident i : incidents) {
             sb.append("  <url><loc>/incidents/").append(i.getId()).append("</loc>");
             sb.append("<lastmod>").append(i.getUpdatedAt() != null ? fmt.format(i.getUpdatedAt().toLocalDate()) : "").append("</lastmod>");
-            sb.append("</url>\\n");
+            sb.append("</url>\n");
         }
         sb.append("</urlset>");
         return sb.toString();
@@ -43,6 +43,6 @@ public class SitemapController {
     @GetMapping(value = "/robots.txt", produces = MediaType.TEXT_PLAIN_VALUE)
     @ResponseBody
     public String robots() {
-        return "User-agent: *\\nDisallow: /admin/\\nDisallow: /login\\nSitemap: /sitemap.xml\\n";
+        return "User-agent: *\nDisallow: /admin/\nDisallow: /login\nSitemap: /sitemap.xml\n";
     }
 }
