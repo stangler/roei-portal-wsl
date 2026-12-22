@@ -7,7 +7,7 @@ Type=simple
 User=ubuntu
 WorkingDirectory=/opt/roei-portal
 EnvironmentFile=/etc/roei-portal/roei-portal.env
-ExecStart=/usr/bin/java -jar -Dspring.profiles.active=prod /opt/roei-portal/roei-portal-0.1.1.jar
+ExecStart=/usr/bin/java -jar -Duser.timezone=Asia/Tokyo -Dspring.profiles.active=prod /opt/roei-portal/roei-portal-0.1.1.jar
 Restart=always
 RestartSec=5
 
