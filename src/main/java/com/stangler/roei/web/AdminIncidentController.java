@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/admin/incidents")
 public class AdminIncidentController {
@@ -70,10 +72,14 @@ public class AdminIncidentController {
     @GetMapping("/{id}/preview")
     public String preview(@PathVariable Long id, Model model) {
         Incident incident = find(id);
+        List<String> publishErrors = service.validateForPublish(id);
         model.addAttribute("incident", incident);
         model.addAttribute("actionLines", splitLines(incident.getActions()));
         model.addAttribute("updateLines", service.findUpdates(id));
         model.addAttribute("correctionLines", service.findCorrections(id));
+        model.addAttribute("previewMode", true);
+        model.addAttribute("publishErrors", publishErrors);
+        model.addAttribute("shareUrl", "http://localhost:8080/admin/incidents/" + id + "/preview");
         return "incidents/show";
     }
 
@@ -125,7 +131,7 @@ public class AdminIncidentController {
             service.publish(id);
         } catch (IllegalStateException e) {
             model.addAttribute("error", e.getMessage());
-            return editForm(id, model);
+            return preview(id, model);
         }
         return "redirect:/admin/incidents";
     }

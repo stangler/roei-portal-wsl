@@ -12,17 +12,39 @@
 </header>
 
 <main>
+    <div th:if="${previewMode}" class="preview-banner">
+        <p>プレビュー</p>
+        <ul th:if="${!#lists.isEmpty(publishErrors)}" class="error">
+            <li th:each="err : ${publishErrors}" th:text="${err}"></li>
+        </ul>
+        <form th:if="${#lists.isEmpty(publishErrors)}" method="post" th:action="@{/admin/incidents/{id}/publish(id=${incident.id})}">
+            <button type="submit">公開する</button>
+        </form>
+        <a th:href="@{/admin/incidents/{id}/edit(id=${incident.id})}">編集に戻る</a>
+    </div>
+
     <p class="meta">
         <span th:text="${#temporals.format(incident.announcedOn, 'yyyy年M月d日')} + '公表'"></span>
         <span class="status" th:text="${incident.category.label}"></span>
-        <span class="status" th:if="${incident.category.name() == 'LEAK'}" th:text="${incident.status.label}"></span>
+        <span class="status" th:if="${incident.status != null}" th:text="${incident.status.label}"></span>
     </p>
     <h2 th:text="${incident.companyName} + (${incident.serviceName} ? '（' + ${incident.serviceName} + '）' : '')"></h2>
+
+    <section th:if="${incident.summary}">
+        <h3>ひとことで</h3>
+        <p th:text="${incident.summary}"></p>
+    </section>
+
+    <section th:if="${incident.targetPeople}">
+        <h3>対象になる人</h3>
+        <p th:text="${incident.targetPeople}"></p>
+    </section>
 
     <section>
         <h3 th:text="${incident.category.name() == 'ALERT'} ? '何が起きているか' : '何が漏れたか'"></h3>
         <p th:if="${incident.recordCount}">件数：<span th:text="${incident.recordCount}"></span></p>
         <p th:if="${incident.leakedDataTypes}">情報の種類：<span th:text="${incident.leakedDataTypes}"></span></p>
+        <p th:if="${incident.notLeakedDataTypes}">漏れていない情報：<span th:text="${incident.notLeakedDataTypes}"></span></p>
         <p th:if="${incident.causeType}">原因：<span th:text="${incident.causeType}"></span></p>
     </section>
 
@@ -42,13 +64,35 @@
     <section th:if="${!#lists.isEmpty(updateLines)}">
         <h3>続報</h3>
         <ul>
-            <li th:each="line : ${updateLines}" th:text="${line}"></li>
+            <li th:each="u : ${updateLines}">
+                <span th:text="${u.happenedOn}"></span>
+                <span th:text="${u.content}"></span>
+                <a th:if="${u.sourceUrl}" th:href="${u.sourceUrl}" target="_blank" rel="noopener">根拠</a>
+            </li>
+        </ul>
+    </section>
+
+    <section th:if="${!#lists.isEmpty(correctionLines)}">
+        <h3>訂正記録</h3>
+        <ul>
+            <li th:each="c : ${correctionLines}">
+                <span th:text="${c.correctedOn}"></span>
+                <span th:text="${c.fieldName}"></span>
+                <span th:text="${c.content}"></span>
+            </li>
         </ul>
     </section>
 
     <p class="meta" th:if="${incident.updatedAt}">
         最終更新：<span th:text="${#temporals.format(incident.updatedAt, 'yyyy年M月d日')}"></span>
     </p>
+
+    <section th:unless="${previewMode == true}" class="share">
+        <h3>共有</h3>
+        <a th:href="'https://social-plugins.line.me/lineit/share?url=' + ${shareUrl}" target="_blank" rel="noopener">LINE</a>
+        <a th:href="'https://twitter.com/intent/tweet?url=' + ${shareUrl} + '&text=' + ${incident.companyName + 'の情報漏洩'}" target="_blank" rel="noopener">X</a>
+        <button type="button" th:data-url="${shareUrl}" onclick="navigator.clipboard.writeText(this.getAttribute('data-url'))">URLをコピー</button>
+    </section>
 </main>
 </body>
 </html>

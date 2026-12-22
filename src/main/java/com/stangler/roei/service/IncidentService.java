@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -45,39 +46,47 @@ public class IncidentService {
         return correctionRepository.findByIncidentIdOrderByCorrectedOnAsc(incidentId);
     }
 
+    @Transactional(readOnly = true)
+    public List<String> validateForPublish(Long id) {
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Not found: " + id));
+        List<String> errors = new ArrayList<>();
+        if (incident.getCategory() == Incident.Category.LEAK) {
+            if (incident.getStatus() == null) {
+                errors.add("情報漏洩の場合、状態を選択してください");
+            }
+            if (incident.getLeakedDataTypes() == null || incident.getLeakedDataTypes().isBlank()) {
+                errors.add("情報漏洩の場合、漏れた情報の種類を入力してください");
+            }
+        }
+        if (incident.getSummary() == null || incident.getSummary().isBlank()) {
+            errors.add("ひとことではを入力してください");
+        }
+        if (incident.getTargetPeople() == null || incident.getTargetPeople().isBlank()) {
+            errors.add("対象になる人を入力してください");
+        }
+        if (incident.getActions() == null || incident.getActions().isBlank()) {
+            errors.add("今やることを入力してください");
+        }
+        if (incident.getSourceUrl() == null || incident.getSourceUrl().isBlank()) {
+            errors.add("出典URLを入力してください");
+        }
+        return errors;
+    }
+
     @Transactional
     public void publish(Long id) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Not found: " + id));
-        validateForPublish(incident);
+        List<String> errors = validateForPublish(id);
+        if (!errors.isEmpty()) {
+            throw new IllegalStateException(String.join("、", errors));
+        }
         if (incident.getFirstPublishedAt() == null) {
             incident.setFirstPublishedAt(LocalDateTime.now());
         }
         incident.setPublished(true);
         incidentRepository.save(incident);
-    }
-
-    private void validateForPublish(Incident incident) {
-        if (incident.getCategory() == Incident.Category.LEAK) {
-            if (incident.getStatus() == null) {
-                throw new IllegalStateException("情報漏洩の場合、状態を選択してください");
-            }
-            if (incident.getLeakedDataTypes() == null || incident.getLeakedDataTypes().isBlank()) {
-                throw new IllegalStateException("情報漏洩の場合、漏れた情報の種類を入力してください");
-            }
-        }
-        if (incident.getSummary() == null || incident.getSummary().isBlank()) {
-            throw new IllegalStateException("ひとことではを入力してください");
-        }
-        if (incident.getTargetPeople() == null || incident.getTargetPeople().isBlank()) {
-            throw new IllegalStateException("対象になる人を入力してください");
-        }
-        if (incident.getActions() == null || incident.getActions().isBlank()) {
-            throw new IllegalStateException("今やることを入力してください");
-        }
-        if (incident.getSourceUrl() == null || incident.getSourceUrl().isBlank()) {
-            throw new IllegalStateException("出典URLを入力してください");
-        }
     }
 
     @Transactional

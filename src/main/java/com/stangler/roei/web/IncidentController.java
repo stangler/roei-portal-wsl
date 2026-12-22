@@ -3,6 +3,7 @@ package com.stangler.roei.web;
 import com.stangler.roei.model.Incident;
 import com.stangler.roei.repository.IncidentRepository;
 import com.stangler.roei.service.IncidentService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -42,13 +43,14 @@ public class IncidentController {
     }
 
     @GetMapping("/incidents/{id}")
-    public String show(@PathVariable Long id, Model model) {
+    public String show(@PathVariable Long id, Model model, HttpServletRequest request) {
         try {
             Incident incident = service.findPublished(id);
             model.addAttribute("incident", incident);
             model.addAttribute("actionLines", splitLines(incident.getActions()));
             model.addAttribute("updateLines", service.findUpdates(id));
             model.addAttribute("correctionLines", service.findCorrections(id));
+            model.addAttribute("shareUrl", request.getRequestURL().toString());
             return "incidents/show";
         } catch (jakarta.persistence.EntityNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
