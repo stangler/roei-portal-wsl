@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.net.URI;
 import java.time.LocalDate;
 
 public class UpdateForm {
@@ -21,8 +22,9 @@ public class UpdateForm {
     @NotNull
     private SourceType sourceType = SourceType.OFFICIAL;
 
+    @NotBlank(message = "根拠URLは必須です")
     @Size(max = 1000)
-    @Pattern(regexp = "^(|https?://.+)$", message = "URLはhttp://またはhttps://で始まる必要があります")
+    @Pattern(regexp = "^https?://.+$", message = "URLはhttp://またはhttps://で始まる必要があります")
     private String sourceUrl;
 
     private Incident.Status newStatus;
@@ -49,12 +51,14 @@ public class UpdateForm {
 
     @AssertTrue(message = "URLにホスト名がありません")
     public boolean isSourceUrlHasHost() {
-        if (sourceUrl == null || sourceUrl.isBlank()) return true;
+        if (sourceUrl == null || sourceUrl.isBlank()) {
+            return true;
+        }
         try {
-            java.net.URL url = new java.net.URL(sourceUrl.trim());
-            String host = url.getHost();
+            URI uri = URI.create(sourceUrl.trim());
+            String host = uri.getHost();
             return host != null && !host.isEmpty();
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
             return false;
         }
     }
