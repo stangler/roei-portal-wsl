@@ -61,11 +61,6 @@ public class IncidentForm {
     @Pattern(regexp = "^(|https?://.+)$", message = "URLはhttp://またはhttps://で始まる必要があります")
     private String sourceUrl;
 
-    @Size(max = 4000)
-    private String updates;
-
-    private boolean published;
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -113,10 +108,4 @@ public class IncidentForm {
 
     public String getSourceUrl() { return sourceUrl; }
     public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }
-
-    public String getUpdates() { return updates; }
-    public void setUpdates(String updates) { this.updates = updates; }
-
-    public boolean isPublished() { return published; }
-    public void setPublished(boolean published) { this.published = published; }
 }

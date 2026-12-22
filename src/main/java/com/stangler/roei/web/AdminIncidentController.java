@@ -3,6 +3,7 @@ package com.stangler.roei.web;
 import com.stangler.roei.model.Incident;
 import com.stangler.roei.model.IncidentCorrection;
 import com.stangler.roei.model.IncidentUpdate;
+import com.stangler.roei.model.SourceType;
 import com.stangler.roei.repository.IncidentRepository;
 import com.stangler.roei.service.IncidentService;
 import com.stangler.roei.web.form.CorrectionForm;
@@ -45,6 +46,7 @@ public class AdminIncidentController {
         model.addAttribute("incidentForm", new IncidentForm());
         model.addAttribute("statuses", Incident.Status.values());
         model.addAttribute("categories", Incident.Category.values());
+        model.addAttribute("sourceTypes", SourceType.values());
         return "admin/form";
     }
 
@@ -54,6 +56,7 @@ public class AdminIncidentController {
         model.addAttribute("incidentForm", toForm(incident));
         model.addAttribute("statuses", Incident.Status.values());
         model.addAttribute("categories", Incident.Category.values());
+        model.addAttribute("sourceTypes", SourceType.values());
         model.addAttribute("updates", service.findUpdates(id));
         model.addAttribute("corrections", service.findCorrections(id));
         return "admin/form";
@@ -75,6 +78,7 @@ public class AdminIncidentController {
         if (result.hasErrors()) {
             model.addAttribute("statuses", Incident.Status.values());
             model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("sourceTypes", SourceType.values());
             return "admin/form";
         }
         repository.save(fromForm(form, new Incident()));
@@ -88,6 +92,7 @@ public class AdminIncidentController {
         if (result.hasErrors()) {
             model.addAttribute("statuses", Incident.Status.values());
             model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("sourceTypes", SourceType.values());
             model.addAttribute("updates", service.findUpdates(id));
             model.addAttribute("corrections", service.findCorrections(id));
             return "admin/form";
@@ -116,6 +121,7 @@ public class AdminIncidentController {
             model.addAttribute("incidentForm", toForm(find(id)));
             model.addAttribute("statuses", Incident.Status.values());
             model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("sourceTypes", SourceType.values());
             model.addAttribute("updates", service.findUpdates(id));
             model.addAttribute("corrections", service.findCorrections(id));
             return "admin/form";
@@ -144,6 +150,7 @@ public class AdminIncidentController {
             model.addAttribute("incidentForm", toForm(find(id)));
             model.addAttribute("statuses", Incident.Status.values());
             model.addAttribute("categories", Incident.Category.values());
+            model.addAttribute("sourceTypes", SourceType.values());
             model.addAttribute("updates", service.findUpdates(id));
             model.addAttribute("corrections", service.findCorrections(id));
             return "admin/form";
@@ -195,8 +202,6 @@ public class AdminIncidentController {
         f.setSourceType(i.getSourceType());
         f.setSourceName(i.getSourceName());
         f.setSourceUrl(i.getSourceUrl());
-        f.setUpdates(i.getUpdates());
-        f.setPublished(i.isPublished());
         return f;
     }
 
@@ -216,8 +221,6 @@ public class AdminIncidentController {
         i.setSourceType(f.getSourceType());
         i.setSourceName(trim(f.getSourceName()));
         i.setSourceUrl(trim(f.getSourceUrl()));
-        i.setUpdates(trim(f.getUpdates()));
-        i.setPublished(f.isPublished());
         return i;
     }
 
