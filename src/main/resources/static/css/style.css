@@ -48,7 +48,7 @@ footer { color: #555; font-size: 16px; margin-top: 32px; }
 .admin-form button { font-size: 18px; padding: 10px 24px; }
 .error { color: #b00020; }
 
-.tabs { display: flex; gap: 8px; margin: 16px 0 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
 .tabs a {
     padding: 8px 16px;
     border: 1px solid #ccc;
@@ -57,3 +57,15 @@ footer { color: #555; font-size: 16px; margin-top: 32px; }
     text-decoration: none;
 }
 .tabs a.active { background: #222; color: #fff; }
+
+@media (max-width: 480px) {
+    body { font-size: 16px; padding: 12px; }
+    .search { flex-direction: column; }
+    .search button { width: 100%; }
+}
+
+@media print {
+    body { max-width: none; padding: 0; color: #000; }
+    .preview-banner, .search, .tabs, .share, footer { display: none; }
+    .card { break-inside: avoid; }
+}
