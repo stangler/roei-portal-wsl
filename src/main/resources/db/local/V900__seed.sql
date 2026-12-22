@@ -69,14 +69,14 @@ VALUES ('三井住友銀行', '三井住友銀行アプリ', '2026-12-21', 'ALER
         'アプリの更新は画面の表示からではなく、App StoreやGoogle Playから行う
 スマホやパソコンのOSを最新の状態にする
 身に覚えのない出金があったら、すぐ銀行に連絡する',
-        'MEDIA', 'ITmedia',
+        'REPORT', 'ITmedia',
         'https://www.itmedia.co.jp/news/article/2612/21/2000004227/',
         TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,
         'アプリ更新を促す偽表示に注意、三井住友銀行を名乗る不正出金被害',
         '三井住友銀行アプリ利用者、スマホを使う人');
 
 INSERT INTO incident_update (incident_id, happened_on, content, source_type, source_url, created_at)
-VALUES ((SELECT id FROM incident WHERE company_name = '三井住友銀行' AND service_name = '三井住友銀行アプリ'), '2026-12-19', '神戸新聞が不正出金被害を報道', 'MEDIA', 'https://www.kobe-np.co.jp/article/...', CURRENT_TIMESTAMP);
+VALUES ((SELECT id FROM incident WHERE company_name = '三井住友銀行' AND service_name = '三井住友銀行アプリ'), '2026-12-19', '神戸新聞が不正出金被害を報道', 'REPORT', 'https://www.itmedia.co.jp/news/article/2612/21/2000004227/', CURRENT_TIMESTAMP);
 
 INSERT INTO incident_update (incident_id, happened_on, content, source_type, source_url, created_at)
-VALUES ((SELECT id FROM incident WHERE company_name = '三井住友銀行' AND service_name = '三井住友銀行アプリ'), '2026-12-21', '銀行がITmediaの取材に、アプリ不具合修正とは無関係と説明', 'MEDIA', 'https://www.itmedia.co.jp/news/article/2612/21/2000004227/', CURRENT_TIMESTAMP);
+VALUES ((SELECT id FROM incident WHERE company_name = '三井住友銀行' AND service_name = '三井住友銀行アプリ'), '2026-12-21', '銀行がITmediaの取材に、アプリ不具合修正とは無関係と説明', 'REPORT', 'https://www.itmedia.co.jp/news/article/2612/21/2000004227/', CURRENT_TIMESTAMP);
