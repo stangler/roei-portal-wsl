@@ -28,17 +28,20 @@
             <input type="text" th:field="*{summary}">
         </label>
         <p th:if="${#fields.hasErrors('summary')}" th:errors="*{summary}" class="error"></p>
+        <p th:if="${#fields.hasErrors('summaryValid')}" th:errors="*{summaryValid}" class="error"></p>
 
         <label>公表日（必須）
             <input type="date" th:field="*{announcedOn}">
         </label>
         <p th:if="${#fields.hasErrors('announcedOn')}" th:errors="*{announcedOn}" class="error"></p>
+        <p th:if="${#fields.hasErrors('announcedOnValid')}" th:errors="*{announcedOnValid}" class="error"></p>
 
         <label>分類
             <select th:field="*{category}">
                 <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"></option>
             </select>
         </label>
+        <p th:if="${#fields.hasErrors('category')}" th:errors="*{category}" class="error"></p>
 
         <label>状態（情報漏洩の場合）
             <select th:field="*{status}">
@@ -46,6 +49,8 @@
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"></option>
             </select>
         </label>
+        <p th:if="${#fields.hasErrors('statusValid')}" th:errors="*{statusValid}" class="error"></p>
+        <p th:if="${#fields.hasErrors('alertStatusEmpty')}" th:errors="*{alertStatusEmpty}" class="error"></p>
 
         <label>対象になる人（必須）
             <textarea th:field="*{targetPeople}" rows="3"></textarea>
@@ -61,6 +66,7 @@
             <input type="text" th:field="*{leakedDataTypes}" placeholder="メールアドレス,氏名">
         </label>
         <p th:if="${#fields.hasErrors('leakedDataTypes')}" th:errors="*{leakedDataTypes}" class="error"></p>
+        <p th:if="${#fields.hasErrors('leakedDataTypesValid')}" th:errors="*{leakedDataTypesValid}" class="error"></p>
 
         <label>漏れていない情報の種類
             <input type="text" th:field="*{notLeakedDataTypes}" placeholder="クレジットカード番号">
@@ -76,6 +82,7 @@
             <textarea th:field="*{actions}" rows="4"></textarea>
         </label>
         <p th:if="${#fields.hasErrors('actions')}" th:errors="*{actions}" class="error"></p>
+        <p th:if="${#fields.hasErrors('actionsValid')}" th:errors="*{actionsValid}" class="error"></p>
 
         <label>出典の種類
             <select th:field="*{sourceType}">
@@ -87,11 +94,13 @@
             <input type="text" th:field="*{sourceName}" placeholder="日経新聞">
         </label>
         <p th:if="${#fields.hasErrors('sourceName')}" th:errors="*{sourceName}" class="error"></p>
+        <p th:if="${#fields.hasErrors('sourceNameValid')}" th:errors="*{sourceNameValid}" class="error"></p>
 
         <label>出典URL（必須）
             <input type="text" th:field="*{sourceUrl}">
         </label>
         <p th:if="${#fields.hasErrors('sourceUrl')}" th:errors="*{sourceUrl}" class="error"></p>
+        <p th:if="${#fields.hasErrors('sourceUrlHasHost')}" th:errors="*{sourceUrlHasHost}" class="error"></p>
 
         <fieldset th:if="${incidentForm.id != null}">
             <legend>公開歴あり記事の訂正記録（保存と同時に記録）</legend>
@@ -125,10 +134,13 @@
         </ul>
 
         <form method="post" th:action="@{/admin/incidents/{id}/updates(id=${incidentForm.id})}" th:object="${updateForm}">
+            <p th:if="${#fields.hasErrors('*')}" class="error">続報の入力を確認してください。</p>
+
             <label>日付
                 <input type="date" th:field="*{happenedOn}">
             </label>
             <p th:if="${#fields.hasErrors('happenedOn')}" th:errors="*{happenedOn}" class="error"></p>
+            <p th:if="${#fields.hasErrors('happenedOnValid')}" th:errors="*{happenedOnValid}" class="error"></p>
 
             <label>内容
                 <input type="text" th:field="*{content}">
@@ -145,6 +157,7 @@
                 <input type="text" th:field="*{sourceUrl}">
             </label>
             <p th:if="${#fields.hasErrors('sourceUrl')}" th:errors="*{sourceUrl}" class="error"></p>
+            <p th:if="${#fields.hasErrors('sourceUrlHasHost')}" th:errors="*{sourceUrlHasHost}" class="error"></p>
 
             <label>新しい状態（変更する場合）
                 <select th:field="*{newStatus}">
@@ -168,10 +181,13 @@
         </ul>
 
         <form method="post" th:action="@{/admin/incidents/{id}/corrections(id=${incidentForm.id})}" th:object="${correctionForm}">
+            <p th:if="${#fields.hasErrors('*')}" class="error">訂正記録の入力を確認してください。</p>
+
             <label>訂正日
                 <input type="date" th:field="*{correctedOn}">
             </label>
             <p th:if="${#fields.hasErrors('correctedOn')}" th:errors="*{correctedOn}" class="error"></p>
+            <p th:if="${#fields.hasErrors('correctedOnValid')}" th:errors="*{correctedOnValid}" class="error"></p>
 
             <label>訂正項目
                 <input type="text" th:field="*{fieldName}" placeholder="例：件数">
