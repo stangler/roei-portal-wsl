@@ -15,17 +15,22 @@
     <article th:each="incident : ${incidents}" class="card">
         <p class="meta">
             <span th:text="${#temporals.format(incident.announcedOn, 'yyyy年M月d日')}"></span>
-            <span class="status" th:text="${incident.status.label}"></span>
+            <span class="status" th:if="${incident.status != null}" th:text="${incident.status.label}"></span>
             <span th:if="${!incident.published}">（非公開）</span>
+            <span th:if="${incident.published}">（公開中）</span>
         </p>
         <h2 th:text="${incident.companyName}"></h2>
-        <p>
+        <p class="actions">
+            <a th:href="@{/admin/incidents/{id}/preview(id=${incident.id})}">プレビュー</a>
             <a th:href="@{/admin/incidents/{id}/edit(id=${incident.id})}">編集</a>
+            <form th:if="${!incident.published}" method="post" th:action="@{/admin/incidents/{id}/publish(id=${incident.id})}" style="display:inline;">
+                <button type="submit">公開</button>
+            </form>
+            <form th:if="${incident.published}" method="post" th:action="@{/admin/incidents/{id}/unpublish(id=${incident.id})}" style="display:inline;">
+                <button type="submit">非公開</button>
+            </form>
+            <a th:if="${incident.firstPublishedAt == null}" th:href="@{/admin/incidents/{id}/delete(id=${incident.id})}">削除</a>
         </p>
-        <form method="post" th:action="@{/admin/incidents/{id}/delete(id=${incident.id})}"
-              onsubmit="return confirm('削除してよいですか？')">
-            <button type="submit">削除</button>
-        </form>
     </article>
 </main>
 </body>
