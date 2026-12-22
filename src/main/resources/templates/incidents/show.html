@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${incident.companyName} + 'の情報漏洩｜今やること'">情報漏洩</title>
+    <title th:text="${incident.category.name() == 'ALERT'} ? (${incident.companyName} + 'に関する注意喚起｜今やること') : (${incident.companyName} + 'の情報漏洩｜今やること')">情報漏洩</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -96,7 +96,7 @@
     <section th:unless="${previewMode == true}" class="share">
         <h3 th:classappend="${incident.category.name() == 'ALERT'} ? 'alert-heading'">共有</h3>
         <a th:href="@{https://social-plugins.line.me/lineit/share(url=${shareUrl})}" target="_blank" rel="noopener">LINE</a>
-        <a th:href="@{https://twitter.com/intent/tweet(url=${shareUrl},text=${incident.companyName + 'の情報漏洩'})}" target="_blank" rel="noopener">X</a>
+        <a th:href="@{https://twitter.com/intent/tweet(url=${shareUrl},text=${incident.category.name() == 'ALERT'} ? (${incident.companyName} + 'に関する注意喚起') : (${incident.companyName} + 'の情報漏洩'))}" target="_blank" rel="noopener">X</a>
         <button type="button" th:data-url="${shareUrl}" onclick="navigator.clipboard.writeText(this.getAttribute('data-url'))">URLをコピー</button>
     </section>
 </main>
