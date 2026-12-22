@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 @Controller
@@ -44,6 +45,8 @@ public class AdminIncidentController {
     @GetMapping("/new")
     public String newForm(Model model) {
         model.addAttribute("incidentForm", new IncidentForm());
+        model.addAttribute("updateForm", new UpdateForm());
+        model.addAttribute("correctionForm", new CorrectionForm());
         model.addAttribute("statuses", Incident.Status.values());
         model.addAttribute("categories", Incident.Category.values());
         model.addAttribute("sourceTypes", SourceType.values());
@@ -54,6 +57,8 @@ public class AdminIncidentController {
     public String editForm(@PathVariable Long id, Model model) {
         Incident incident = find(id);
         model.addAttribute("incidentForm", toForm(incident));
+        model.addAttribute("updateForm", new UpdateForm());
+        model.addAttribute("correctionForm", new CorrectionForm());
         model.addAttribute("statuses", Incident.Status.values());
         model.addAttribute("categories", Incident.Category.values());
         model.addAttribute("sourceTypes", SourceType.values());
@@ -76,9 +81,7 @@ public class AdminIncidentController {
     public String create(@Valid @ModelAttribute("incidentForm") IncidentForm form,
                          BindingResult result, Model model) {
         if (result.hasErrors()) {
-            model.addAttribute("statuses", Incident.Status.values());
-            model.addAttribute("categories", Incident.Category.values());
-            model.addAttribute("sourceTypes", SourceType.values());
+            addFormAttributes(model);
             return "admin/form";
         }
         repository.save(fromForm(form, new Incident()));
@@ -88,22 +91,42 @@ public class AdminIncidentController {
     @PostMapping("/{id}")
     public String update(@PathVariable Long id,
                          @Valid @ModelAttribute("incidentForm") IncidentForm form,
-                         BindingResult result, Model model) {
+                         BindingResult result,
+                         @RequestParam(required = false) String correctionContent,
+                         @RequestParam(required = false) String correctionFieldName,
+                         @RequestParam(required = false) Boolean typoOnly,
+                         Model model) {
+        Incident incident = find(id);
+        boolean wasPublished = incident.getFirstPublishedAt() != null;
+
         if (result.hasErrors()) {
-            model.addAttribute("statuses", Incident.Status.values());
-            model.addAttribute("categories", Incident.Category.values());
-            model.addAttribute("sourceTypes", SourceType.values());
-            model.addAttribute("updates", service.findUpdates(id));
-            model.addAttribute("corrections", service.findCorrections(id));
+            addEditAttributes(model, id);
             return "admin/form";
         }
-        repository.save(fromForm(form, find(id)));
+
+        if (wasPublished) {
+            boolean hasCorrection = correctionContent != null && !correctionContent.isBlank();
+            boolean isTypoOnly = Boolean.TRUE.equals(typoOnly);
+            if (!hasCorrection && !isTypoOnly) {
+                model.addAttribute("correctionError", "公開済みの記事を編集する場合、訂正内容を入力するか「誤字の修正だけ」を選んでください");
+                addEditAttributes(model, id);
+                return "admin/form";
+            }
+        }
+
+        fromForm(form, incident);
+        service.updateWithCorrection(id, incident, correctionContent, correctionFieldName);
         return "redirect:/admin/incidents";
     }
 
     @PostMapping("/{id}/publish")
-    public String publish(@PathVariable Long id) {
-        service.publish(id);
+    public String publish(@PathVariable Long id, Model model) {
+        try {
+            service.publish(id);
+        } catch (IllegalStateException e) {
+            model.addAttribute("error", e.getMessage());
+            return editForm(id, model);
+        }
         return "redirect:/admin/incidents";
     }
 
@@ -119,26 +142,10 @@ public class AdminIncidentController {
                             BindingResult result, Model model) {
         if (result.hasErrors()) {
             model.addAttribute("incidentForm", toForm(find(id)));
-            model.addAttribute("statuses", Incident.Status.values());
-            model.addAttribute("categories", Incident.Category.values());
-            model.addAttribute("sourceTypes", SourceType.values());
-            model.addAttribute("updates", service.findUpdates(id));
-            model.addAttribute("corrections", service.findCorrections(id));
+            addEditAttributes(model, id);
             return "admin/form";
         }
-        IncidentUpdate update = new IncidentUpdate();
-        update.setHappenedOn(form.getHappenedOn());
-        update.setContent(form.getContent().trim());
-        update.setSourceType(form.getSourceType());
-        if (form.getSourceUrl() != null) {
-            update.setSourceUrl(form.getSourceUrl().trim());
-        }
-        service.addUpdate(id, update);
-        if (form.getNewStatus() != null) {
-            Incident incident = find(id);
-            incident.setStatus(form.getNewStatus());
-            repository.save(incident);
-        }
+        service.addUpdateWithStatus(id, form);
         return "redirect:/admin/incidents/" + id + "/edit";
     }
 
@@ -148,18 +155,10 @@ public class AdminIncidentController {
                                 BindingResult result, Model model) {
         if (result.hasErrors()) {
             model.addAttribute("incidentForm", toForm(find(id)));
-            model.addAttribute("statuses", Incident.Status.values());
-            model.addAttribute("categories", Incident.Category.values());
-            model.addAttribute("sourceTypes", SourceType.values());
-            model.addAttribute("updates", service.findUpdates(id));
-            model.addAttribute("corrections", service.findCorrections(id));
+            addEditAttributes(model, id);
             return "admin/form";
         }
-        IncidentCorrection correction = new IncidentCorrection();
-        correction.setCorrectedOn(form.getCorrectedOn());
-        correction.setFieldName(form.getFieldName().trim());
-        correction.setContent(form.getContent().trim());
-        service.addCorrection(id, correction);
+        service.addCorrection(id, form.getCorrectedOn(), form.getFieldName().trim(), form.getContent().trim());
         return "redirect:/admin/incidents/" + id + "/edit";
     }
 
@@ -182,6 +181,24 @@ public class AdminIncidentController {
     private Incident find(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private void addFormAttributes(Model model) {
+        model.addAttribute("statuses", Incident.Status.values());
+        model.addAttribute("categories", Incident.Category.values());
+        model.addAttribute("sourceTypes", SourceType.values());
+        model.addAttribute("updateForm", new UpdateForm());
+        model.addAttribute("correctionForm", new CorrectionForm());
+    }
+
+    private void addEditAttributes(Model model, Long id) {
+        model.addAttribute("statuses", Incident.Status.values());
+        model.addAttribute("categories", Incident.Category.values());
+        model.addAttribute("sourceTypes", SourceType.values());
+        model.addAttribute("updates", service.findUpdates(id));
+        model.addAttribute("corrections", service.findCorrections(id));
+        model.addAttribute("updateForm", new UpdateForm());
+        model.addAttribute("correctionForm", new CorrectionForm());
     }
 
     private IncidentForm toForm(Incident i) {

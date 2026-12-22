@@ -98,6 +98,79 @@
             <a th:href="@{/admin/incidents}">戻る</a>
         </p>
     </form>
+
+    <section th:if="${incidentForm.id != null}">
+        <h2>続報</h2>
+        <ul th:if="${updates != null && !updates.isEmpty()}">
+            <li th:each="u : ${updates}">
+                <span th:text="${u.happenedOn}"></span>
+                <span th:text="${u.content}"></span>
+                <a th:if="${u.sourceUrl}" th:href="${u.sourceUrl}" target="_blank">根拠</a>
+            </li>
+        </ul>
+
+        <form method="post" th:action="@{/admin/incidents/{id}/updates(id=${incidentForm.id})}" th:object="${updateForm}">
+            <label>日付
+                <input type="date" th:field="*{happenedOn}">
+            </label>
+            <p th:if="${#fields.hasErrors('happenedOn')}" th:errors="*{happenedOn}" class="error"></p>
+
+            <label>内容
+                <input type="text" th:field="*{content}">
+            </label>
+            <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="error"></p>
+
+            <label>出典の種類
+                <select th:field="*{sourceType}">
+                    <option th:each="t : ${sourceTypes}" th:value="${t}" th:text="${t.label}"></option>
+                </select>
+            </label>
+
+            <label>根拠URL
+                <input type="text" th:field="*{sourceUrl}">
+            </label>
+            <p th:if="${#fields.hasErrors('sourceUrl')}" th:errors="*{sourceUrl}" class="error"></p>
+
+            <label>新しい状態（変更する場合）
+                <select th:field="*{newStatus}">
+                    <option value=""></option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"></option>
+                </select>
+            </label>
+
+            <button type="submit">続報を追加</button>
+        </form>
+    </section>
+
+    <section th:if="${incidentForm.id != null}">
+        <h2>訂正記録</h2>
+        <ul th:if="${corrections != null && !corrections.isEmpty()}">
+            <li th:each="c : ${corrections}">
+                <span th:text="${c.correctedOn}"></span>
+                <span th:text="${c.fieldName}"></span>
+                <span th:text="${c.content}"></span>
+            </li>
+        </ul>
+
+        <form method="post" th:action="@{/admin/incidents/{id}/corrections(id=${incidentForm.id})}" th:object="${correctionForm}">
+            <label>訂正日
+                <input type="date" th:field="*{correctedOn}">
+            </label>
+            <p th:if="${#fields.hasErrors('correctedOn')}" th:errors="*{correctedOn}" class="error"></p>
+
+            <label>訂正項目
+                <input type="text" th:field="*{fieldName}" placeholder="例：件数">
+            </label>
+            <p th:if="${#fields.hasErrors('fieldName')}" th:errors="*{fieldName}" class="error"></p>
+
+            <label>訂正内容
+                <input type="text" th:field="*{content}" placeholder="例：1,043万件→1,042万件">
+            </label>
+            <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="error"></p>
+
+            <button type="submit">訂正を記録</button>
+        </form>
+    </section>
 </main>
 </body>
 </html>

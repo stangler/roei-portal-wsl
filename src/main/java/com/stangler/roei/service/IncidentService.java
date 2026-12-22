@@ -6,6 +6,7 @@ import com.stangler.roei.model.IncidentUpdate;
 import com.stangler.roei.repository.IncidentCorrectionRepository;
 import com.stangler.roei.repository.IncidentRepository;
 import com.stangler.roei.repository.IncidentUpdateRepository;
+import com.stangler.roei.web.form.UpdateForm;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,11 +49,35 @@ public class IncidentService {
     public void publish(Long id) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Not found: " + id));
+        validateForPublish(incident);
         if (incident.getFirstPublishedAt() == null) {
             incident.setFirstPublishedAt(LocalDateTime.now());
         }
         incident.setPublished(true);
         incidentRepository.save(incident);
+    }
+
+    private void validateForPublish(Incident incident) {
+        if (incident.getCategory() == Incident.Category.LEAK) {
+            if (incident.getStatus() == null) {
+                throw new IllegalStateException("情報漏洩の場合、状態を選択してください");
+            }
+            if (incident.getLeakedDataTypes() == null || incident.getLeakedDataTypes().isBlank()) {
+                throw new IllegalStateException("情報漏洩の場合、漏れた情報の種類を入力してください");
+            }
+        }
+        if (incident.getSummary() == null || incident.getSummary().isBlank()) {
+            throw new IllegalStateException("ひとことではを入力してください");
+        }
+        if (incident.getTargetPeople() == null || incident.getTargetPeople().isBlank()) {
+            throw new IllegalStateException("対象になる人を入力してください");
+        }
+        if (incident.getActions() == null || incident.getActions().isBlank()) {
+            throw new IllegalStateException("今やることを入力してください");
+        }
+        if (incident.getSourceUrl() == null || incident.getSourceUrl().isBlank()) {
+            throw new IllegalStateException("出典URLを入力してください");
+        }
     }
 
     @Transactional
@@ -64,22 +89,72 @@ public class IncidentService {
     }
 
     @Transactional
-    public void addUpdate(Long incidentId, IncidentUpdate update) {
+    public void addUpdateWithStatus(Long incidentId, UpdateForm form) {
         Incident incident = incidentRepository.findById(incidentId)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Not found: " + incidentId));
+
+        IncidentUpdate update = new IncidentUpdate();
         update.setIncident(incident);
+        update.setHappenedOn(form.getHappenedOn());
+        update.setContent(form.getContent().trim());
+        update.setSourceType(form.getSourceType());
+        if (form.getSourceUrl() != null) {
+            update.setSourceUrl(form.getSourceUrl().trim());
+        }
         updateRepository.save(update);
+
+        if (form.getNewStatus() != null) {
+            incident.setStatus(form.getNewStatus());
+        }
     }
 
     @Transactional
-    public void addCorrection(Long incidentId, IncidentCorrection correction) {
+    public void addCorrection(Long incidentId, java.time.LocalDate correctedOn, String fieldName, String content) {
         Incident incident = incidentRepository.findById(incidentId)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Not found: " + incidentId));
+        IncidentCorrection correction = new IncidentCorrection();
         correction.setIncident(incident);
+        correction.setCorrectedOn(correctedOn);
+        correction.setFieldName(fieldName);
+        correction.setContent(content);
         correctionRepository.save(correction);
     }
 
     @Transactional
+    public void updateWithCorrection(Long id, Incident updatedIncident, String correctionContent, String correctionFieldName) {
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Not found: " + id));
+
+        incident.setCompanyName(updatedIncident.getCompanyName());
+        incident.setServiceName(updatedIncident.getServiceName());
+        incident.setSummary(updatedIncident.getSummary());
+        incident.setAnnouncedOn(updatedIncident.getAnnouncedOn());
+        incident.setCategory(updatedIncident.getCategory());
+        incident.setStatus(updatedIncident.getStatus());
+        incident.setTargetPeople(updatedIncident.getTargetPeople());
+        incident.setRecordCount(updatedIncident.getRecordCount());
+        incident.setLeakedDataTypes(updatedIncident.getLeakedDataTypes());
+        incident.setNotLeakedDataTypes(updatedIncident.getNotLeakedDataTypes());
+        incident.setCauseType(updatedIncident.getCauseType());
+        incident.setActions(updatedIncident.getActions());
+        incident.setSourceType(updatedIncident.getSourceType());
+        incident.setSourceName(updatedIncident.getSourceName());
+        incident.setSourceUrl(updatedIncident.getSourceUrl());
+
+        if (correctionContent != null && !correctionContent.isBlank()
+                && correctionFieldName != null && !correctionFieldName.isBlank()) {
+            IncidentCorrection correction = new IncidentCorrection();
+            correction.setIncident(incident);
+            correction.setCorrectedOn(java.time.LocalDate.now());
+            correction.setFieldName(correctionFieldName.trim());
+            correction.setContent(correctionContent.trim());
+            correctionRepository.save(correction);
+        }
+
+        incidentRepository.save(incident);
+    }
+
+    @Transactional(readOnly = true)
     public boolean canDelete(Long id) {
         return incidentRepository.findById(id)
                 .map(i -> i.getFirstPublishedAt() == null)
