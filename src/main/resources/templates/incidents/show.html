@@ -84,7 +84,7 @@
     </section>
 
     <p class="meta" th:if="${incident.updatedAt}">
-        最終更新：<span th:text="${#temporals.format(incident.updatedAt, 'yyyy年M月d日')}"></span>
+        最終更新：<span th:text="${#temporals.format(lastUpdatedDate, 'yyyy年M月d日')}"></span>
     </p>
 
     <section th:unless="${previewMode == true}" class="share">

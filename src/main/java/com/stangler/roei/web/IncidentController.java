@@ -51,6 +51,7 @@ public class IncidentController {
             model.addAttribute("updateLines", service.findUpdates(id));
             model.addAttribute("correctionLines", service.findCorrections(id));
             model.addAttribute("shareUrl", request.getRequestURL().toString());
+            model.addAttribute("lastUpdatedDate", service.getLastUpdatedDate(id));
             return "incidents/show";
         } catch (jakarta.persistence.EntityNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);

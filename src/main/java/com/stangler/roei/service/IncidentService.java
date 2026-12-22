@@ -10,8 +10,10 @@ import com.stangler.roei.web.form.UpdateForm;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -44,6 +46,33 @@ public class IncidentService {
     @Transactional(readOnly = true)
     public List<IncidentCorrection> findCorrections(Long incidentId) {
         return correctionRepository.findByIncidentIdOrderByCorrectedOnAsc(incidentId);
+    }
+
+    @Transactional(readOnly = true)
+    public LocalDate getLastUpdatedDate(Long incidentId) {
+        Incident incident = incidentRepository.findById(incidentId)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Not found: " + incidentId));
+        LocalDate latest = null;
+
+        if (incident.getFirstPublishedAt() != null) {
+            latest = incident.getFirstPublishedAt().toLocalDate();
+        }
+
+        List<IncidentUpdate> updates = updateRepository.findByIncidentIdOrderByHappenedOnAsc(incidentId);
+        for (IncidentUpdate u : updates) {
+            if (latest == null || u.getHappenedOn().isAfter(latest)) {
+                latest = u.getHappenedOn();
+            }
+        }
+
+        List<IncidentCorrection> corrections = correctionRepository.findByIncidentIdOrderByCorrectedOnAsc(incidentId);
+        for (IncidentCorrection c : corrections) {
+            if (latest == null || c.getCorrectedOn().isAfter(latest)) {
+                latest = c.getCorrectedOn();
+            }
+        }
+
+        return latest != null ? latest : LocalDate.now();
     }
 
     @Transactional(readOnly = true)

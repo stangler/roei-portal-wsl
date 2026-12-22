@@ -80,6 +80,7 @@ public class AdminIncidentController {
         model.addAttribute("previewMode", true);
         model.addAttribute("publishErrors", publishErrors);
         model.addAttribute("shareUrl", "http://localhost:8080/admin/incidents/" + id + "/preview");
+        model.addAttribute("lastUpdatedDate", service.getLastUpdatedDate(id));
         return "incidents/show";
     }
 
